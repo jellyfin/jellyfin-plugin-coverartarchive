@@ -82,7 +82,7 @@ namespace Jellyfin.Plugin.CoverArtArchive
                 {
                     var release = await _coverArtClient.FetchReleaseAsync(Guid.Parse(musicBrainzId), cancellationToken).ConfigureAwait(false);
 
-                    var frontImage = release.Images.FirstOrDefault(image => image.Types == CoverArtType.Front);
+                    var frontImage = release.Images.FirstOrDefault(image => image.Types.HasFlag(CoverArtType.Front));
 
                     if (frontImage is not null)
                     {
@@ -112,7 +112,7 @@ namespace Jellyfin.Plugin.CoverArtArchive
                     {
                         var release = await _coverArtClient.FetchGroupReleaseAsync(Guid.Parse(musicBrainzGroupId), cancellationToken).ConfigureAwait(false);
 
-                        var frontImage = release.Images.FirstOrDefault(image => image.Types == CoverArtType.Front);
+                        var frontImage = release.Images.FirstOrDefault(image => image.Types.HasFlag(CoverArtType.Front));
 
                         if (frontImage is not null)
                         {
