@@ -13,6 +13,7 @@ using MediaBrowser.Controller.Providers;
 using MediaBrowser.Model.Dto;
 using MediaBrowser.Model.Entities;
 using MediaBrowser.Model.Providers;
+using MetaBrainz.Common;
 using MetaBrainz.MusicBrainz.CoverArt;
 using Microsoft.Extensions.Logging;
 
@@ -96,10 +97,9 @@ namespace Jellyfin.Plugin.CoverArtArchive
                         });
                     }
                 }
-                catch (WebException e)
+                catch (HttpError e)
                 {
-                    HttpWebResponse response = (HttpWebResponse)e.Response!;
-                    _logger.LogWarning("Got HTTP {StatusCode} when getting image for MusicBrainz release {ReleaseId}", response.StatusCode, musicBrainzId);
+                    _logger.LogWarning("Got HTTP {StatusCode} when getting image for MusicBrainz release {ReleaseId}", e.Status, musicBrainzId);
                 }
             }
 
@@ -112,7 +112,7 @@ namespace Jellyfin.Plugin.CoverArtArchive
                     {
                         var release = await _coverArtClient.FetchGroupReleaseAsync(Guid.Parse(musicBrainzGroupId), cancellationToken).ConfigureAwait(false);
 
-                        var frontImage = release.Images.FirstOrDefault(image => image.Types.HasFlag(CoverArtType.Front));
+                        var frontImage = release.Images.FirstOrDefault(image => image.Types == CoverArtType.Front);
 
                         if (frontImage is not null)
                         {
@@ -127,10 +127,9 @@ namespace Jellyfin.Plugin.CoverArtArchive
                             });
                         }
                     }
-                    catch (WebException e)
+                    catch (HttpError e)
                     {
-                        HttpWebResponse response = (HttpWebResponse)e.Response!;
-                        _logger.LogWarning("Got HTTP {StatusCode} when getting image for MusicBrainz release group {ReleaseGroupId}", response.StatusCode, musicBrainzGroupId);
+                        _logger.LogWarning("Got HTTP {StatusCode} when getting image for MusicBrainz release group {ReleaseGroupId}", e.Status, musicBrainzGroupId);
                     }
                 }
             }
